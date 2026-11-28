@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gacha Value Tracker</title>
+<style>
+  :root { color-scheme: dark;
+    --bg: #0f1115; --panel: #181b22; --panel2: #1f232c; --line: #2b303b;
+    --text: #e8eaf0; --muted: #98a0b3; --accent: #e8c547; --good: #5fd39a; --bad: #ef7d7d;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.5 system-ui, "Segoe UI", sans-serif; }
+  main { max-width: 1080px; margin: 0 auto; padding: 24px 20px 60px; }
+  header { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end; justify-content: space-between; }
+  h1 { margin: 0; font-size: 26px; letter-spacing: -0.02em; }
+  h1 span { color: var(--accent); }
+  h2 { font-size: 17px; margin: 0 0 4px; }
+  .sub { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+  .fx { color: var(--muted); font-size: 13px; text-align: right; }
+  select, input, button { font: inherit; color: var(--text); background: var(--panel2);
+    border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
+  button { cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  input[type=number] { width: 110px; }
+  input[type=checkbox] { accent-color: var(--accent); width: 16px; height: 16px; vertical-align: -2px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 10px; }
+  .tab { padding: 8px 16px; border-radius: 999px; }
+  .tab.on { background: var(--accent); color: #1a1500; border-color: var(--accent); font-weight: 600; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; margin-bottom: 18px; color: var(--muted); }
+  .controls label { color: var(--text); }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin-bottom: 18px; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { padding: 8px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+  th:first-child, td:first-child { text-align: left; }
+  tr:last-child td { border-bottom: 0; }
+  tr.best td { background: rgba(232,197,71,0.07); }
+  .tag { font-size: 11px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); margin-left: 6px; }
+  .tag.gold { color: var(--accent); border-color: var(--accent); }
+  .tag.warn { color: var(--bad); border-color: var(--bad); }
+  .bar { height: 8px; border-radius: 4px; background: var(--accent); min-width: 2px; }
+  .barcell { width: 160px; }
+  .good { color: var(--good); } .bad { color: var(--bad); } .muted { color: var(--muted); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 14px 0; }
+  .stat { background: var(--panel2); border-radius: 10px; padding: 12px 14px; }
+  .stat b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
+  .stat small { color: var(--muted); }
+  .row { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+  ul.buy { margin: 8px 0 0; padding-left: 20px; }
+  td input[type=number] { width: 84px; padding: 3px 6px; text-align: right; }
+  footer { color: var(--muted); font-size: 12.5px; }
+  .views { display: flex; flex-wrap: wrap; gap: 4px 22px; border-bottom: 1px solid var(--line); margin: 0 0 18px; }
+  .view { background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 8px 2px; color: var(--muted); }
+  .view:hover { color: var(--text); }
+  .view.on { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }
+  [hidden] { display: none !important; }
+  details.about { margin-top: 14px; color: var(--muted); font-size: 13px; }
+  details.about summary { cursor: pointer; }
+  details.about p { margin: 8px 0 0; }
+  .timing small { color: var(--muted); margin-left: 6px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Gacha <span>Value</span> Tracker</h1>
+      <div class="muted">What a pull really costs, and the cheapest way to buy one.</div>
+    </div>
+    <div class="fx">
+      Show prices in <select id="cur"></select>
+      <div id="fxStatus">Loading exchange rates…</div>
+    </div>
+  </header>
+
+  <div class="tabs" id="tabs"></div>
+  <nav class="views" id="views">
+    <button class="view" data-view="regional">Regional prices</button>
+    <button class="view" data-view="packs">Cost per pull</button>
+    <button class="view" data-view="planner">Spending planner</button>
+    <button class="view" data-view="pity">What a 5★ costs</button>
+  </nav>
+
+  <div class="controls" id="buybar">
+    <label>Buying from <select id="store"></select></label>
+    <label>paying with <select id="fee"><option value="0">a no-fee card (0%)</option><option value="3" selected>a typical card (3% foreign fee)</option><option value="4.5">PayPal conversion (about 4.5%)</option><option value="custom">a custom fee</option></select></label>
+    <label id="feeCustomWrap" hidden><input type="number" id="feeCustom" min="0" max="20" step="0.1" value="2.5" style="width:70px"> %</label>
+  </div>
+
+  <section data-view="regional">
+    <h2>Where is it cheapest today?</h2>
+    <p class="sub">Every store's fixed local price, converted to US dollars at today's rate plus your exchange fee. Pick a store in "Buying from" to run the other tabs on its prices.</p>
+    <div class="row">
+      <label>Compare the <select id="tier"></select></label>
+      <label>on <select id="platform"><option value="pc">the PC shop</option><option value="app">the App Store</option><option value="all">both</option></select></label>
+      <label><input type="checkbox" id="details"> Show details</label>
+    </div>
+    <div class="grid" id="regHead"></div>
+    <div class="scroll"><table id="reg"></table></div>
+    <details class="about"><summary>About this data</summary><p id="regNote"></p></details>
+  </section>
+
+  <section data-view="packs">
+    <h2>Store options ranked by cost per pull</h2>
+    <p class="sub" id="rankSub"></p>
+    <div class="controls">
+      <label><input type="checkbox" id="firstTime" checked> First-time top-up bonus still available</label>
+      <label><input type="checkbox" id="edit"> Edit store data</label>
+      <button id="reset" hidden>Reset this game to defaults</button>
+    </div>
+    <div class="scroll"><table id="rank"></table></div>
+  </section>
+
+  <section data-view="planner">
+    <h2>Spending planner</h2>
+    <p class="sub">Finds the mix of purchases that gets the most pulls for a budget, or the cheapest way to reach a pull target. <span id="planBasis"></span></p>
+    <div class="row">
+      <select id="mode"><option value="budget">I have a budget of</option><option value="target">I need this many pulls</option></select>
+      <input type="number" id="amount" min="0" step="1" value="100">
+      <label>over <input type="number" id="months" min="1" max="12" value="1" style="width:64px"> month(s)</label>
+      <label><input type="checkbox" id="usePass" checked> Monthly pass</label>
+      <label><input type="checkbox" id="useBp" checked> Battle pass</label>
+    </div>
+    <div id="plan"></div>
+  </section>
+
+  <section data-view="pity">
+    <h2>What a 5★ / S-rank costs</h2>
+    <p class="sub" id="pitySub"></p>
+    <div class="scroll"><table id="pity"></table></div>
+  </section>
+
+  <section data-view="pity">
+    <h2>Across games</h2>
+    <p class="sub">Same assumptions for each game, using the store picked above where that game sells in it.</p>
+    <div class="scroll"><table id="cross"></table></div>
+  </section>
+
+  <footer>
+    Every tab uses the store and payment method picked at the top, converted at today's exchange rate.
+    Passes pay out over 30 days and need a daily login. Rows tagged "check in-game" are worth confirming.
+  </footer>
+</main>
+
+<script src="fxstats.js"></script>
+<script>
+const DEFAULTS = {
+  zzz: { name: "Zenless Zone Zero", paid: "Monochrome", cur: "Polychrome", pull: 160,
+    avg: 62.5, hard: 90, win: 0.5,
+    packs: tiers(),
+    pass: { name: "Inter-Knot Membership", price: 4.99, upfront: 300, daily: 90, days: 30 },
+    bp: { name: "New Eridu City Fund (Growth Plan)", price: 9.99, currency: 780, tickets: 4, unverified: true } },
+  genshin: { name: "Genshin Impact", paid: "Genesis Crystals", cur: "Primogems", pull: 160,
+    avg: 62.5, hard: 90, win: 0.55,
+    packs: tiers(),
+    pass: { name: "Blessing of the Welkin Moon", price: 4.99, upfront: 300, daily: 90, days: 30 },
+    bp: { name: "Gnostic Hymn", price: 9.99, currency: 680, tickets: 4 } },
+  hsr: { name: "Honkai: Star Rail", paid: "Oneiric Shards", cur: "Stellar Jade", pull: 160,
+    avg: 62.5, hard: 90, win: 0.5,
+    packs: tiers(),
+    pass: { name: "Express Supply Pass", price: 4.99, upfront: 300, daily: 90, days: 30 },
+    bp: { name: "Nameless Glory", price: 9.99, currency: 680, tickets: 4 } },
+  wuwa: { name: "Wuthering Waves", paid: "Lunite", cur: "Astrite", pull: 160,
+    avg: 55.6, hard: 80, win: 0.5,
+    packs: tiers(),
+    pass: { name: "Lunite Subscription", price: 4.99, upfront: 300, daily: 90, days: 30 },
+    bp: { name: "Pioneer Podcast (Insider Channel)", price: 9.99, currency: 680, tickets: 5, unverified: true } },
+};
+function tiers() {
+  return [
+    { price: 0.99, base: 60, bonus: 0, first: 60 },
+    { price: 4.99, base: 300, bonus: 30, first: 300 },
+    { price: 14.99, base: 980, bonus: 110, first: 980 },
+    { price: 29.99, base: 1980, bonus: 260, first: 1980 },
+    { price: 49.99, base: 3280, bonus: 600, first: 3280 },
+    { price: 99.99, base: 6480, bonus: 1600, first: 6480 },
+  ];
+}
+const FALLBACK_FX = { USD: 1, EUR: 0.92, GBP: 0.78, JPY: 152, CAD: 1.38, AUD: 1.52, KRW: 1380, CNY: 7.2,
+  BRL: 5.6, MXN: 19.5, INR: 84, PHP: 57, SGD: 1.33, TRY: 42, CHF: 0.84, DKK: 6.8, MYR: 4.4, THB: 34, IDR: 16500,
+  PLN: 3.9, VND: 26000, UAH: 42, RUB: 80 };
+// Local sticker prices for the six pack tiers. pf: "both" = same on PC and App Store.
+// src: "you" = read from the in-game shop on 2026-11-28, "wiki" = Genshin wiki PC tables, "app" = App Store tracker 2026-11-25.
+// vat = tax already inside the sticker price, approximate (null where it varies too much to strip).
+const REGION_DEFAULTS = [
+  { id: "US", name: "United States", cur: "USD", pf: "both", src: "wiki", l: [0.99, 4.99, 14.99, 29.99, 49.99, 99.99], vat: 0, tax: "before sales tax" },
+  { id: "JP", name: "Japan", cur: "JPY", pf: "pc", src: "you", l: [120, 610, 1840, 3680, 6100, 12000], vat: 0.10, bp: 1220, bpPremium: 2480 },
+  { id: "GB", name: "United Kingdom", cur: "GBP", pf: "both", src: "you", l: [0.99, 4.99, 14.99, 29.99, 49.99, 99.99], vat: 0.20, bp: 9.99, bpPremium: 19.99 },
+  { id: "EU", name: "Eurozone", cur: "EUR", pf: "pc", src: "wiki", l: [0.99, 4.99, 14.99, 29.99, 49.99, 99.99], vat: 0.20 },
+  { id: "CN", name: "China", cur: "CNY", pf: "both", src: "wiki", l: [6, 30, 98, 198, 328, 648], vat: 0.06 },
+  { id: "CA", name: "Canada", cur: "CAD", pf: "both", src: "wiki", l: [1.29, 6.79, 20.49, 38.99, 67.99, 134.99], vat: 0, tax: "before GST/HST" },
+  { id: "AU", name: "Australia", cur: "AUD", pf: "both", src: "wiki", l: [1.49, 7.99, 22.99, 46.99, 79.99, 159.99], vat: 0.10 },
+  { id: "BR", name: "Brazil", cur: "BRL", pf: "both", src: "wiki", l: [4.9, 25.9, 76.9, 154.9, 254.9, 499.9], vat: null },
+  { id: "KR", name: "South Korea", cur: "KRW", pf: "pc", src: "wiki", l: [1200, 5900, 19000, 37000, 65000, 119000], vat: 0.10 },
+  { id: "MX", name: "Mexico", cur: "MXN", pf: "pc", src: "wiki", l: [25, 129, 379, 749, 1299, 2499], vat: 0.16 },
+  { id: "SG", name: "Singapore", cur: "SGD", pf: "both", src: "wiki", l: [1.48, 6.98, 21.98, 44.98, 68.98, 148.98], vat: 0.09 },
+  { id: "MY", name: "Malaysia", cur: "MYR", pf: "pc", src: "wiki", l: [3.9, 19.9, 59.9, 129.9, 199.9, 399.9], vat: 0.08 },
+  { id: "TH", name: "Thailand", cur: "THB", pf: "both", src: "wiki", l: [35, 179, 549, 1100, 1800, 3700], vat: 0.07 },
+  { id: "ID", name: "Indonesia", cur: "IDR", pf: "pc", src: "wiki", l: [16500, 81000, 255000, 489000, 815000, 1629000], vat: 0.11 },
+  { id: "PH", name: "Philippines", cur: "PHP", pf: "pc", src: "wiki", l: [55, 280, 830, 1670, 2800, 5500], vat: 0.12 },
+  { id: "VN", name: "Vietnam", cur: "VND", pf: "pc", src: "wiki", l: [25000, 129000, 379000, 779000, 1299000, 2499000], vat: 0.10 },
+  { id: "PL", name: "Poland", cur: "PLN", pf: "pc", src: "wiki", l: [4.99, 23.99, 69.99, 139.99, 239.99, 479.99], vat: 0.23 },
+  // The wiki lists a hryvnia ladder (27.3 … 2519.3 UAH), but the PC shop showed US dollar prices via VPN on 2026-11-28.
+  { id: "UA", name: "Ukraine", cur: "USD", pf: "pc", src: "you", l: [0.99, 4.99, 14.99, 29.99, 49.99, 99.99], vat: null, tax: "charged in USD" },
+  { id: "RU", name: "Russia", cur: "RUB", pf: "pc", src: "wiki", l: [99, 499, 1390, 2790, 4690, 9490], vat: 0.20 },
+  // App Store ladders that differ from PC (only three tiers tracked).
+  { id: "JPa", name: "Japan", cur: "JPY", pf: "app", src: "app", l: [null, 760, null, 4500, null, 15000], vat: 0.10 },
+  { id: "EUa", name: "Eurozone", cur: "EUR", pf: "app", src: "app", l: [null, 5.49, null, 32.99, null, 109.99], vat: 0.20 },
+  { id: "KRa", name: "South Korea", cur: "KRW", pf: "app", src: "app", l: [null, 7100, null, 44000, null, 141000], vat: 0.10 },
+  { id: "MXa", name: "Mexico", cur: "MXN", pf: "app", src: "app", l: [null, 109, null, 639, null, 2099], vat: 0.16 },
+  { id: "TRa", name: "Turkey", cur: "TRY", pf: "app", src: "app", l: [null, 214.99, null, 1289.99, null, 4299.99], vat: 0.20, tax: "lira not seen on PC" },
+  { id: "CHa", name: "Switzerland", cur: "CHF", pf: "app", src: "app", l: [null, 5, null, 29, null, 100], vat: 0.081 },
+  { id: "DKa", name: "Denmark", cur: "DKK", pf: "app", src: "app", l: [null, 45, null, 249, null, 899], vat: 0.25 },
+];
+const SRC = { you: "confirmed in-game", wiki: "wiki, unchecked", app: "App Store tracker" };
+const REGION_KEY = "gacha-regions-v2";
+let regions = loadRegions();
+let hist = {}; // date -> { CUR: units per USD }
+let PRICES = null; // prices.json: collected PC shop prices
+// Approximate tax already inside the sticker price, by currency (missing = varies too much to strip).
+const VAT = { USD: 0, JPY: 0.10, GBP: 0.20, EUR: 0.20, CNY: 0.06, AUD: 0.10, KRW: 0.10, MXN: 0.16, SGD: 0.09, MYR: 0.08,
+  THB: 0.07, IDR: 0.11, PHP: 0.12, VND: 0.10, PLN: 0.23, CHF: 0.081, DKK: 0.25, SEK: 0.25, NOK: 0.25, NZD: 0.15,
+  TWD: 0.05, INR: 0.18, CZK: 0.21, HUF: 0.27, RON: 0.19, TRY: 0.20, SAR: 0.15, AED: 0.05, ZAR: 0.15, ILS: 0.18 };
+let APP = null; // prices-appstore.json: collected App Store prices
+// Approximate tax inside App Store sticker prices, by storefront (missing = varies too much to strip).
+const VAT_APP = { us: 0, gb: 0.20, de: 0.19, fr: 0.20, ch: 0.081, se: 0.25, no: 0.25, dk: 0.25, pl: 0.23, cz: 0.21, hu: 0.27,
+  ro: 0.19, tr: 0.20, ua: 0.20, il: 0.18, sa: 0.15, ae: 0.05, eg: 0.14, za: 0.15, ng: 0.075, kz: 0.12, in: 0.18, jp: 0.10,
+  kr: 0.10, tw: 0.05, hk: 0, sg: 0.09, my: 0.08, th: 0.07, id: 0.11, ph: 0.12, vn: 0.10, au: 0.10, nz: 0.15, mx: 0.16,
+  cl: 0.19, co: 0.19, pe: 0.18 };
+// Rows for the regional table: collected prices when we have them for this game, else the built-in table.
+function regionRows(key = ui.game) {
+  const has = o => o && Object.keys(o).length > 0;
+  const liveAll = PRICES && PRICES.games && PRICES.games[key], live = liveAll && has(liveAll.prices) ? liveAll : null;
+  const appAll = APP && APP.games && APP.games[key], app = appAll && has(appAll.countries) ? appAll : null;
+  const builtIn = key === "wuwa" ? [] : regions; // the built-in tables are HoYoverse prices
+  const names = new Intl.DisplayNames(undefined, { type: "region" });
+  const nameOf = (cc, fallback) => { try { return names.of(cc.toUpperCase()); } catch (e) { return fallback; } };
+  const pcRows = live ? Object.entries(live.prices).map(([cur, p]) => ({
+      id: cur, name: cur === "EUR" ? "Eurozone" : p.country ? nameOf(p.country, cur) : cur, cur, pf: "pc", src: "live",
+      l: p.packs, pass: p.pass, bp: p.bp && p.bp[0] ? p.bp[0].price : null, vat: cur in VAT ? VAT[cur] : null, tax: cur === "USD" ? "before sales tax" : "" }))
+    // The built-in PC table is HoYoverse pricing, so it is not shown for other publishers once real data exists.
+    : builtIn.filter(r => r.pf !== "app");
+  const appRows = app ? Object.entries(app.countries).filter(([, p]) => p.currency && Array.isArray(p.packs)).map(([cc, p]) => ({
+      id: "app-" + cc, cc, name: nameOf(cc, cc), cur: p.currency, pf: "app", src: "appstore",
+      l: p.packs, pass: p.pass, bp: p.bp && p.bp[0] ? p.bp[0].price : null, vat: cc in VAT_APP ? VAT_APP[cc] : null, tax: cc === "us" ? "before sales tax" : "" }))
+    : builtIn.filter(r => r.pf === "app");
+  return pcRows.concat(appRows);
+}
+// Stores you can run the other tabs on: every row with a full price ladder and a known exchange rate.
+function buyable(key = ui.game) {
+  // The collected US PC row is left out: the built-in US prices (which you can edit) stand in for it.
+  return regionRows(key).filter(r => fx[r.cur] && r.l.length === 6 && r.l.every(v => v != null) && !(r.cur === "USD" && r.pf !== "app" && (r.id === "USD" || r.id === "US")));
+}
+function chosenStore(key = ui.game) { return buyable(key).find(r => r.id === ui.store) || null; }
+function currentFee() {
+  const sel = $("fee").value;
+  return Math.max(0, +(sel === "custom" ? $("feeCustom").value : sel) || 0) / 100;
+}
+const storeLabel = r => `${r.name} · ${r.pf === "app" ? "App Store" : r.pf === "pc" ? "PC shop" : "PC + App Store"} · ${r.cur}`;
+// A game's data with prices swapped for the chosen store's, in US dollars at today's rate plus
+// the exchange fee: dollars = local price / rate * (1 + fee). Without a chosen store: US prices.
+function effGame(key = ui.game) {
+  const g = games[key], r = chosenStore(key);
+  if (!r) return g;
+  const k = (r.cur === "USD" ? 1 : 1 + currentFee()) / fx[r.cur];
+  const e = JSON.parse(JSON.stringify(g));
+  e.packs.forEach((p, i) => { p.price = r.l[i] * k; });
+  const passLocal = r.pass != null ? r.pass : r.l[1];
+  e.pass.price = passLocal * k;
+  // Battle pass: the collected local price where there is one, else the US price scaled by how
+  // this store prices the monthly pass (matches the yen and pound prices read in-game).
+  const passRatio = passLocal / g.pass.price;
+  e.bp.price = (r.bp != null ? r.bp : g.bp.price * passRatio) * k;
+  e.bp.estimated = r.bp == null && Math.abs(passRatio - 1) > 1e-9;
+  e.store = r;
+  return e;
+}
+function allCurrencies() {
+  const set = new Set(REGION_DEFAULTS.map(r => r.cur));
+  if (PRICES && PRICES.games) for (const g of Object.values(PRICES.games)) Object.keys(g.prices).forEach(c => set.add(c));
+  if (APP && APP.games) for (const g of Object.values(APP.games)) Object.values(g.countries).forEach(p => set.add(p.currency));
+  return [...set].filter(c => c !== "USD");
+}
+function loadRegions() {
+  const r = JSON.parse(JSON.stringify(REGION_DEFAULTS));
+  try {
+    const saved = JSON.parse(localStorage.getItem(REGION_KEY) || "{}");
+    r.forEach(x => { if (Array.isArray(saved[x.id])) x.l = saved[x.id]; });
+  } catch (e) {}
+  return r;
+}
+function saveRegions() {
+  try { localStorage.setItem(REGION_KEY, JSON.stringify(Object.fromEntries(regions.map(r => [r.id, r.l])))); } catch (e) {}
+}
+const STORE_KEY = "gacha-value-v1";
+const CAP = 500000; // planner ceiling, in US cents
+
+let games = load();
+let fx = { ...FALLBACK_FX };
+let ui = { game: "zzz", cur: "USD", view: "regional", store: "" };
+const $ = id => document.getElementById(id);
+
+// Saved edits are only trusted if they still have the full shape and sane numbers.
+function validGame(x) {
+  const n = v => typeof v === "number" && Number.isFinite(v) && v >= 0;
+  return x && Array.isArray(x.packs) && x.packs.length === 6 && x.packs.every(p => p && n(p.price) && p.price > 0 && n(p.base) && p.base > 0 && n(p.bonus) && n(p.first)) &&
+    x.pass && n(x.pass.price) && n(x.pass.upfront) && n(x.pass.daily) && n(x.pass.days) &&
+    x.bp && n(x.bp.price) && n(x.bp.currency) && n(x.bp.tickets) &&
+    n(x.pull) && x.pull >= 1 && n(x.avg) && x.avg >= 1 && n(x.hard) && x.hard >= 1 && n(x.win) && x.win <= 1 &&
+    typeof x.name === "string" && typeof x.cur === "string" && typeof x.paid === "string";
+}
+function load() {
+  const g = JSON.parse(JSON.stringify(DEFAULTS));
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
+    for (const k in saved) if (g[k] && validGame(saved[k])) g[k] = saved[k];
+  } catch (e) {}
+  return g;
+}
+function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(games)); } catch (e) {} }
+
+function money(usd, digits) {
+  const v = usd * (fx[ui.cur] || 1);
+  const big = (fx[ui.cur] || 1) > 50;
+  return new Intl.NumberFormat(undefined, { style: "currency", currency: ui.cur,
+    maximumFractionDigits: big ? 0 : (digits ?? 2), minimumFractionDigits: big ? 0 : (digits ?? 2) }).format(v);
+}
+const num = (n, d = 0) => n.toLocaleString(undefined, { maximumFractionDigits: d, minimumFractionDigits: d });
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+// Every purchasable thing for a game, with total pull-currency received.
+function options(g, firstTime) {
+  const out = [];
+  g.packs.forEach((p, i) => {
+    out.push({ kind: "pack", i, name: `${num(p.base)}${p.bonus ? " + " + num(p.bonus) : ""} ${g.paid}`, price: p.price, amt: p.base + p.bonus });
+    if (firstTime && p.first > 0)
+      out.push({ kind: "first", i, name: `${num(p.base)} + ${num(p.first)} ${g.paid}`, price: p.price, amt: p.base + p.first, tag: "first time only" });
+  });
+  out.push({ kind: "pass", name: g.pass.name, price: g.pass.price, amt: g.pass.upfront + g.pass.daily * g.pass.days, tag: "30 days" });
+  out.push({ kind: "bp", name: g.bp.name, price: g.bp.price, amt: g.bp.currency + g.bp.tickets * g.pull, tag: g.bp.estimated ? "per season, price estimated" : "per season", unverified: g.bp.unverified });
+  out.forEach(o => { o.pulls = o.amt / g.pull; o.per = o.price / o.pulls; });
+  return out;
+}
+
+// Collection date of a data file, safe to put in HTML whatever the file contains.
+const stamp = d => esc(String(d && d.updated || "").slice(0, 10));
+function priceBasis(g) {
+  const r = g.store;
+  if (!r) return "Prices are US store prices.";
+  if (r.cur === "USD") return `Prices are from ${r.name} (${r.pf === "app" ? "App Store" : "PC shop"}), charged in US dollars.`;
+  return `Prices are from ${r.name} (${r.pf === "app" ? "App Store" : "PC shop"}): the local price at today's rate of ${num(fx[r.cur], fx[r.cur] > 50 ? 2 : 4)} ${r.cur} per dollar, plus a ${num(currentFee() * 100, 1)}% exchange fee. They move with the rate every day.`;
+}
+function renderRank() {
+  const g = effGame(), edit = $("edit").checked;
+  const opts = options(g, $("firstTime").checked).sort((a, b) => a.per - b.per);
+  const base = g.packs[0].price / ((g.packs[0].base + g.packs[0].bonus) / g.pull);
+  const worst = Math.max(...opts.map(o => o.per));
+  $("rankSub").textContent = `${priceBasis(g)} 1 pull = ${g.pull} ${g.cur}; 1 ${g.paid} converts to 1 ${g.cur}. Savings are measured against the smallest pack.`;
+  let h = `<tr><th>Purchase</th><th>Price</th><th>${esc(g.cur)}</th><th>Pulls</th><th>Cost per pull</th><th>vs smallest pack</th><th class="barcell"></th></tr>`;
+  opts.forEach((o, n) => {
+    const save = 1 - o.per / base;
+    h += `<tr class="${n === 0 ? "best" : ""}"><td>${esc(o.name)}${o.tag ? `<span class="tag ${o.kind === "first" ? "gold" : ""}">${o.tag}</span>` : ""}${o.unverified ? '<span class="tag warn">check in-game</span>' : ""}</td>
+      <td>${money(o.price)}</td><td>${num(o.amt)}</td><td>${num(o.pulls, 1)}</td>
+      <td><b>${money(o.per)}</b></td>
+      <td class="${save > 0.001 ? "good" : "muted"}">${save > 0.001 ? num(save * 100) + "% cheaper" : "—"}</td>
+      <td class="barcell"><div class="bar" style="width:${(o.per / worst) * 100}%"></div></td></tr>`;
+  });
+  $("rank").innerHTML = h;
+  if (edit) renderEditor(games[ui.game]);
+  $("reset").hidden = !edit;
+}
+
+function renderEditor(g) {
+  const f = (path, v, step) => `<input type="number" step="${step || 1}" min="0" data-path="${path}" value="${v}">`;
+  let h = `<tr><th>Edit US prices${chosenStore() ? " (not the store picked above)" : ""}</th><th>Price</th><th>Base</th><th>Bonus</th><th>First-time bonus</th></tr>`;
+  g.packs.forEach((p, i) => h += `<tr><td>Pack ${i + 1}</td><td>${f(`packs.${i}.price`, p.price, 0.01)}</td><td>${f(`packs.${i}.base`, p.base)}</td><td>${f(`packs.${i}.bonus`, p.bonus)}</td><td>${f(`packs.${i}.first`, p.first)}</td></tr>`);
+  h += `<tr><td>${esc(g.pass.name)}</td><td>${f("pass.price", g.pass.price, 0.01)}</td><td>${f("pass.upfront", g.pass.upfront)} up front</td><td>${f("pass.daily", g.pass.daily)} / day</td><td>${f("pass.days", g.pass.days)} days</td></tr>`;
+  h += `<tr><td>${esc(g.bp.name)}</td><td>${f("bp.price", g.bp.price, 0.01)}</td><td>${f("bp.currency", g.bp.currency)} ${esc(g.cur)}</td><td>${f("bp.tickets", g.bp.tickets)} pull tickets</td><td></td></tr>`;
+  h += `<tr><td>Banner</td><td>${f("pull", g.pull)} per pull</td><td>${f("avg", g.avg, 0.1)} avg pulls / 5★</td><td>${f("hard", g.hard)} hard pity</td><td>${f("win", g.win, 0.01)} 50/50 win rate</td></tr>`;
+  $("rank").insertAdjacentHTML("beforeend", `<tr><td colspan="7" style="padding:14px 0 0"><table>${h}</table></td></tr>`);
+}
+
+// ---- Regional prices: fixed local sticker price / live rate = today's dollar cost ----
+function fmt(v, cur) {
+  const d = v >= 1000 ? 0 : 2;
+  return new Intl.NumberFormat(undefined, { style: "currency", currency: cur, maximumFractionDigits: d, minimumFractionDigits: d }).format(v);
+}
+function spark(vals) {
+  if (!vals || vals.length < 2) return "";
+  const lo = Math.min(...vals), hi = Math.max(...vals), W = 120, H = 26, span = hi - lo || 1;
+  const pts = vals.map((v, i) => `${(i / (vals.length - 1) * W).toFixed(1)},${(H - 2 - (v - lo) / span * (H - 4)).toFixed(1)}`).join(" ");
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="12-month dollar cost"><polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="1.5"/></svg>`;
+}
+// Lowest dollar cost of this row over the past year, at today's store price (null without history).
+function yearLow(x) {
+  if (!x.series || x.series.length < 8) return null;
+  const lo = Math.min(...x.series);
+  return Math.max(...x.series) - lo < lo * 0.002 ? null : lo; // currency barely moved: nothing to compare
+}
+// Rate statistics for a currency from the daily history (null without enough daily data).
+function statsFor(cur) {
+  if (cur === "USD" || typeof FxStats === "undefined") return null;
+  return FxStats.describe(Object.keys(hist).sort().map(d => hist[d][cur]).filter(v => v != null));
+}
+function renderReg() {
+  const g = games[ui.game], t = +$("tier").value, edit = $("edit").checked, more = $("details").checked;
+  const fee = currentFee();
+  const pf = $("platform").value, dates = Object.keys(hist).sort();
+  const pack = g.packs[t], packPulls = (pack.base + pack.bonus) / g.pull;
+  const passPulls = (g.pass.upfront + g.pass.daily * g.pass.days) / g.pull;
+  const list = regionRows();
+  const isUS = r => r.cur === "USD" && (r.cc === "us" || r.id === "USD" || r.id === "US");
+  const shown = r => pf === "all" || r.pf === "both" || r.pf === pf;
+  const usRow = list.find(r => isUS(r) && shown(r) && r.l[t] != null) || list.find(r => isUS(r) && r.l[t] != null);
+  const us = usRow ? usRow.l[t] : g.packs[t].price;
+  const rows = list.filter(r => fx[r.cur] && r.l[t] != null && shown(r)).map(r => {
+    const usd = r.l[t] / fx[r.cur];
+    let series = r.cur === "USD" ? [] : dates.filter(d => hist[d][r.cur]).map(d => r.l[t] / hist[d][r.cur]);
+    series = series.length ? series.concat(usd) : null;
+    const pay = usd * (r.cur === "USD" ? 1 : 1 + fee);
+    const x = { r, usd, pay, vs: pay / us - 1, ex: r.vat == null ? null : usd / (1 + r.vat) / us - 1, series, chg: series && series.length > 1 ? usd / series[0] - 1 : null };
+    x.low = yearLow(x);
+    x.stats = statsFor(r.cur);
+    x.feeMult = r.cur === "USD" ? 1 : 1 + fee;
+    return x;
+  }).sort((a, b) => a.pay - b.pay);
+  const pct = v => (v > 0 ? "+" : "") + num(v * 100, 1) + "%";
+  const cls = v => Math.abs(v) < 0.0005 ? "muted" : v < 0 ? "good" : "bad";
+  const storeName = r => r.pf === "both" ? "PC + App Store" : r.pf === "pc" ? "PC" : "App Store";
+  const cols = [
+    ["Region", x => `${esc(x.r.name)}${x.r.tax ? `<span class="tag">${x.r.tax}</span>` : ""}`],
+    (more || pf === "all") && ["Store", x => `<span class="muted">${storeName(x.r)}</span>`],
+    more && ["Source", x => `<span class="${x.r.src === "wiki" || x.r.src === "app" ? "muted" : "good"}">${x.r.src === "live" ? "shop price list, " + stamp(PRICES) : x.r.src === "appstore" ? "App Store page, " + stamp(APP) : SRC[x.r.src]}</span>`],
+    ["Store price", x => edit && x.r.src !== "live" && x.r.src !== "appstore" ? `<input type="number" step="0.01" min="0" data-reg="${x.r.id}" value="${x.r.l[t]}"> ${x.r.cur}` : fmt(x.r.l[t], x.r.cur)],
+    more && ["At market rate", x => `<span class="muted">${fmt(x.usd, "USD")}</span>`],
+    more && ["Exchange fee", x => `<span class="muted">${x.pay > x.usd ? "+" + fmt(x.pay - x.usd, "USD") : "—"}</span>`],
+    ["You pay", x => `<b>${fmt(x.pay, "USD")}</b>`],
+    ["vs US", x => x.r === usRow ? '<span class="muted">baseline</span>' : `<span class="${cls(x.vs)}">${pct(x.vs)}</span>`],
+    more && ["Markup, VAT removed", x => x.r === usRow ? '<span class="muted">baseline</span>' : x.ex == null ? '<span class="muted">varies</span>' : `<span class="${cls(x.ex)}">${pct(x.ex)}</span>`],
+    [t === 1 ? "Per pull (pack)" : "Per pull", x => fmt(x.pay / packPulls, "USD")],
+    t === 1 && ["Per pull (pass)", x => fmt(x.pay / passPulls, "USD")],
+    ["Break-even fee", x => x.r === usRow || x.usd >= us ? '<span class="muted">—</span>' : num(FxStats.breakEvenFee(x.usd, us) * 100, 1) + "%"],
+    ["Above year's low", x => x.low == null ? '<span class="muted">—</span>' : x.usd - x.low < x.low * 0.003 ? '<span class="good">at its low</span>' : "+" + fmt((x.usd - x.low) * x.feeMult, "USD")],
+    ["Last 12 months", x => x.r.cur === "USD" ? "" : spark(x.series)],
+    more && ["Volatility (ann.)", x => x.stats ? num(x.stats.vol * 100, 1) + "%" : '<span class="muted">—</span>'],
+    more && ["Typical 1-month swing", x => x.stats ? "±" + fmt(x.pay * x.stats.move1m, "USD") : '<span class="muted">—</span>'],
+    more && ["Z-score (90d)", x => x.stats ? x.stats.z.toFixed(2) : '<span class="muted">—</span>'],
+    more && ["12-month change", x => x.chg == null ? '<span class="muted">—</span>' : `<span class="${cls(x.chg)}">${pct(x.chg)}</span>`],
+    more && ["Low – high (market rate)", x => x.series ? `<span class="muted">${fmt(Math.min(...x.series), "USD")} – ${fmt(Math.max(...x.series), "USD")}</span>` : ""],
+  ].filter(Boolean);
+  let h = "<tr>" + cols.map(c => `<th>${c[0]}</th>`).join("") + "</tr>";
+  rows.forEach((x, n) => { h += `<tr class="${n === 0 ? "best" : ""}">` + cols.map(c => `<td>${c[1](x)}</td>`).join("") + "</tr>"; });
+  if (!rows.length) h += `<tr><td colspan="${cols.length}" class="muted">No collected prices for this game on this store. Try another store in the menu above.</td></tr>`;
+  $("reg").innerHTML = h;
+  if (!rows.length) { $("regHead").innerHTML = ""; $("regNote").textContent = ""; return; }
+  const lo = rows[0], hi = rows[rows.length - 1];
+  const DROP = 0.02, wait = lo.stats ? FxStats.chanceCheaper(lo.stats.vol, 21, DROP) : null, saving = us - lo.pay;
+  $("regHead").innerHTML = `
+    <div class="stat"><small>Cheapest today</small><b>${esc(lo.r.name)}</b><small>${fmt(lo.pay, "USD")} · ${saving > 0.005 ? "saves " + fmt(saving, "USD") + " vs US" : saving < -0.005 ? pct(lo.vs) + " vs US" : "same as US"}</small></div>
+    <div class="stat"><small>Wait a month or buy now? (${esc(lo.r.name)})</small>${wait
+      ? `<b>${num(wait.end * 100)}% chance</b><small>it is ${num(DROP * 100)}% (${fmt(lo.pay * DROP, "USD")}) cheaper in a month; ${num(wait.touch * 100)}% that it touches that price on the way</small>`
+      : `<b class="muted">No estimate</b><small>this price is in US dollars or has no daily rate history</small>`}</div>
+    <div class="stat"><small>Priciest today</small><b>${esc(hi.r.name)}</b><small>${fmt(hi.pay, "USD")} · ${pct(hi.vs)} vs US</small></div>`;
+  const live = PRICES && PRICES.games && PRICES.games[ui.game];
+  $("regNote").textContent = `${live ? `PC prices are read from HoYoverse's own web shop price list, last collected ${PRICES.updated.slice(0, 10)}. Currencies it does not sell in (the shop charges US dollars instead): ${live.fallback.join(", ") || "none"}.` : "PC prices come from the Genshin Impact wiki (undated, community-kept) except the rows confirmed in-game on 28 Nov 2026."} ${APP && APP.games && APP.games[ui.game] ? `App Store prices are read from each country's App Store page, last collected ${APP.updated.slice(0, 10)}; a pack is missing where that page does not list it.` : "App Store prices are a tracker capture from 25 Nov 2026."} Exchange rates are the ECB's daily reference rates, which are indicative: your card or PayPal will use its own rate, and the exchange fee here is the flat percentage you pick. Break-even fee is the largest exchange fee you could pay before the store stops being cheaper than the US. The 12-month line and "above year's low" apply today's store price to past exchange rates, so they are a what-if, not a record of past store prices. The wait-or-buy estimate assumes the exchange rate follows a random walk with no drift at its recent 60-day volatility; it measures uncertainty and is not a forecast. Prices include local VAT unless tagged, and the VAT rates behind "Markup, VAT removed" are approximate. Buying from another region's store usually needs a local payment method and can break the game's terms.`;
+}
+
+// ---- Planner: unbounded knapsack over cents for regular packs, plus a small search over one-off items ----
+let dpCache = { key: "", best: null, choice: null, cents: null, amts: null };
+// Whole cents, rounded up: converted prices have fractions of a cent, and rounding down could overspend.
+const toCents = usd => Math.ceil(usd * 100 - 1e-9);
+function dp(g) {
+  const key = ui.game + JSON.stringify(g.packs);
+  if (dpCache.key === key) return dpCache;
+  const cents = g.packs.map(p => toCents(p.price)), amts = g.packs.map(p => p.base + p.bonus);
+  const best = new Int32Array(CAP + 1), choice = new Int8Array(CAP + 1).fill(-1);
+  for (let c = 1; c <= CAP; c++) {
+    best[c] = best[c - 1];
+    for (let i = 0; i < cents.length; i++) {
+      if (cents[i] > 0 && cents[i] <= c && best[c - cents[i]] + amts[i] > best[c]) { best[c] = best[c - cents[i]] + amts[i]; choice[c] = i; }
+    }
+  }
+  return dpCache = { key, best, choice, cents, amts };
+}
+function evaluate(g, budget, cfg) {
+  const d = dp(g);
+  budget = Math.min(Math.max(0, Math.floor(budget)), CAP);
+  const firsts = cfg.firstTime ? g.packs.map((p, i) => i).filter(i => g.packs[i].first > 0) : [];
+  const passC = toCents(g.pass.price), passA = g.pass.upfront + g.pass.daily * g.pass.days;
+  const bpC = toCents(g.bp.price), bpA = g.bp.currency + g.bp.tickets * g.pull;
+  let top = { amt: -1 };
+  for (let mask = 0; mask < (1 << firsts.length); mask++) {
+    let fc = 0, fa = 0;
+    firsts.forEach((i, b) => { if (mask >> b & 1) { fc += d.cents[i]; fa += g.packs[i].base + g.packs[i].first; } });
+    if (fc > budget) continue;
+    for (let np = 0; np <= (cfg.pass ? cfg.months : 0); np++) {
+      for (let nb = 0; nb <= (cfg.bp ? 1 : 0); nb++) {
+        const cost = fc + np * passC + nb * bpC;
+        if (cost > budget) continue;
+        const amt = fa + np * passA + nb * bpA + d.best[budget - cost];
+        if (amt > top.amt) top = { amt, mask, np, nb, rem: budget - cost, fixed: cost };
+      }
+    }
+  }
+  const counts = g.packs.map(() => 0);
+  let c = top.rem, spent = top.fixed;
+  while (c > 0) { const i = d.choice[c]; if (i < 0) c--; else { counts[i]++; c -= d.cents[i]; spent += d.cents[i]; } }
+  return { ...top, counts, firsts, spent, pulls: top.amt / g.pull };
+}
+
+function renderPlan() {
+  const g = effGame(), mode = $("mode").value, rate = fx[ui.cur] || 1;
+  const cfg = { firstTime: $("firstTime").checked, pass: $("usePass").checked, bp: $("useBp").checked,
+    months: Math.min(12, Math.max(1, +$("months").value || 1)) };
+  const amount = Math.max(0, +$("amount").value || 0);
+  let r, note = "";
+  if (mode === "budget") {
+    r = evaluate(g, amount / rate * 100 + 1e-6, cfg);
+    if (amount / rate * 100 > CAP) note = `Planner tops out at ${money(CAP / 100)}.`;
+  } else {
+    let lo = 0, hi = CAP;
+    if (evaluate(g, CAP, cfg).pulls < amount) note = `That target costs more than the planner's ${money(CAP / 100)} ceiling; showing the ceiling.`;
+    else while (lo < hi) { const mid = (lo + hi) >> 1; if (evaluate(g, mid, cfg).pulls >= amount) hi = mid; else lo = mid + 1; }
+    r = evaluate(g, note ? CAP : lo, cfg);
+  }
+  const items = [];
+  r.firsts.forEach((i, b) => { if (r.mask >> b & 1) items.push(`1 × ${num(g.packs[i].base)} + ${num(g.packs[i].first)} ${g.paid} <span class="tag gold">first time</span> — ${money(g.packs[i].price)}`); });
+  if (r.np) items.push(`${r.np} × ${esc(g.pass.name)} — ${money(g.pass.price * r.np)}`);
+  if (r.nb) items.push(`1 × ${esc(g.bp.name)} — ${money(g.bp.price)}`);
+  r.counts.forEach((n, i) => { if (n) items.push(`${n} × ${num(g.packs[i].base)}${g.packs[i].bonus ? " + " + num(g.packs[i].bonus) : ""} ${g.paid} — ${money(g.packs[i].price * n)}`); });
+  const spent = r.spent / 100, pulls = Math.floor(r.pulls + 1e-9), left = Math.round(r.amt - pulls * g.pull);
+  const featured = g.avg * (2 - g.win);
+  let h = `<div class="grid">
+    <div class="stat"><small>Pulls</small><b>${num(pulls)}</b><small>${left ? num(left) + " " + esc(g.cur) + " left over" : "no leftover"}</small></div>
+    <div class="stat"><small>You spend</small><b>${money(spent)}</b><small>${mode === "budget" ? money(Math.max(0, amount / rate - spent)) + " unspent" : "cheapest route"}</small></div>
+    <div class="stat"><small>Effective cost per pull</small><b>${r.pulls ? money(spent / r.pulls) : "—"}</b><small>${num(r.amt)} ${esc(g.cur)} total</small></div>
+    <div class="stat"><small>Expected featured 5★</small><b>${num(r.pulls / featured, 2)}</b><small>at ~${num(featured, 0)} pulls each</small></div>
+  </div>`;
+  h += items.length ? `<div>Buy:</div><ul class="buy">${items.map(i => `<li>${i}</li>`).join("")}</ul>` : `<div class="muted">Nothing fits that budget.</div>`;
+  if (note) h += `<p class="bad">${note}</p>`;
+  $("plan").innerHTML = h;
+}
+
+function rates(g, firstTime) {
+  const top = g.packs[g.packs.length - 1], small = g.packs[0], out = [];
+  const per = (price, amt) => price / (amt / g.pull);
+  out.push({ name: `${g.pass.name} only`, per: per(g.pass.price, g.pass.upfront + g.pass.daily * g.pass.days), note: "capped at one per 30 days" });
+  if (firstTime && top.first > 0) out.push({ name: `Largest pack, first-time bonus`, per: per(top.price, top.base + top.first), note: "one-off" });
+  out.push({ name: `Largest pack, regular`, per: per(top.price, top.base + top.bonus), note: "the rate for heavy spending" });
+  out.push({ name: `Smallest pack`, per: per(small.price, small.base + small.bonus), note: "worst rate" });
+  return out;
+}
+function renderPity() {
+  const g = effGame(), featured = g.avg * (2 - g.win);
+  $("pitySub").textContent = `Averages: ${num(g.avg, 1)} pulls per 5★, ${num(g.win * 100)}% chance it is the featured one, guarantee after a loss — so about ${num(featured, 0)} pulls per featured unit on average, ${g.hard * 2} at worst. Each row prices every pull at that one rate, for comparison; it is not a purchase plan (the first-time bonus, for instance, only applies once per pack).`;
+  let h = `<tr><th>Buying at this rate</th><th>Cost per pull</th><th>Any 5★ (average)</th><th>Featured 5★ (average)</th><th>Featured 5★ (worst case)</th></tr>`;
+  rates(g, $("firstTime").checked).forEach(r => h += `<tr><td>${esc(r.name)}<span class="tag">${r.note}</span></td><td>${money(r.per)}</td><td>${money(r.per * g.avg, 0)}</td><td><b>${money(r.per * featured, 0)}</b></td><td>${money(r.per * g.hard * 2, 0)}</td></tr>`);
+  $("pity").innerHTML = h;
+}
+function renderCross() {
+  let h = `<tr><th>Game</th><th>Monthly pass / pull</th><th>Battle pass / pull</th><th>Best pack / pull</th><th>Regular top pack / pull</th><th>Featured 5★ at regular rate</th></tr>`;
+  for (const k in games) {
+    const g = effGame(k), o = options(g, $("firstTime").checked);
+    const pk = o.filter(x => x.kind === "pack" || x.kind === "first");
+    const reg = Math.min(...o.filter(x => x.kind === "pack").map(x => x.per));
+    h += `<tr class="${k === ui.game ? "best" : ""}"><td>${esc(g.name)}</td><td>${money(o.find(x => x.kind === "pass").per)}</td><td>${money(o.find(x => x.kind === "bp").per)}</td><td>${money(Math.min(...pk.map(x => x.per)))}</td><td>${money(reg)}</td><td><b>${money(reg * g.avg * (2 - g.win), 0)}</b></td></tr>`;
+  }
+  $("cross").innerHTML = h;
+}
+
+function render() {
+  $("tabs").innerHTML = Object.keys(games).map(k => `<button class="tab ${k === ui.game ? "on" : ""}" data-game="${k}">${esc(games[k].name)}</button>`).join("");
+  $("feeCustomWrap").hidden = $("fee").value !== "custom";
+  const stores = buyable();
+  if (!stores.some(r => r.id === ui.store)) ui.store = "";
+  $("store").innerHTML = `<option value="" ${ui.store === "" ? "selected" : ""}>United States · built-in prices (editable)</option>` +
+    stores.map(r => `<option value="${esc(r.id)}" ${r.id === ui.store ? "selected" : ""}>${esc(storeLabel(r))}</option>`).join("");
+  $("planBasis").textContent = priceBasis(effGame());
+  document.querySelectorAll("#views .view").forEach(b => b.classList.toggle("on", b.dataset.view === ui.view));
+  document.querySelectorAll("section[data-view]").forEach(sec => { sec.hidden = sec.dataset.view !== ui.view; });
+  renderRank(); renderReg(); renderPlan(); renderPity(); renderCross();
+}
+$("views").addEventListener("click", e => { const v = e.target.dataset.view; if (v) { ui.view = v; render(); } });
+$("details").addEventListener("change", render);
+$("tier").innerHTML = DEFAULTS.zzz.packs.map((p, i) => `<option value="${i}" ${i === 5 ? "selected" : ""}>$${p.price} tier${i === 1 ? " (also the monthly pass)" : i === 5 ? " (largest pack)" : ""}</option>`).join("");
+$("tier").addEventListener("change", render);
+$("platform").addEventListener("change", render);
+$("fee").addEventListener("change", render);
+$("store").addEventListener("change", e => { ui.store = e.target.value; render(); });
+$("feeCustom").addEventListener("input", render);
+$("reg").addEventListener("change", e => {
+  const id = e.target.dataset.reg; if (!id) return;
+  regions.find(r => r.id === id).l[+$("tier").value] = Math.max(0, +e.target.value || 0);
+  saveRegions(); render();
+});
+function fillCurrencies() {
+  const pref = ["USD", "EUR", "GBP", "JPY", "CAD", "AUD", "KRW", "CNY"];
+  const all = [...pref.filter(c => fx[c]), ...Object.keys(fx).filter(c => !pref.includes(c)).sort()];
+  $("cur").innerHTML = all.map(c => `<option ${c === ui.cur ? "selected" : ""}>${c}</option>`).join("");
+}
+
+$("tabs").addEventListener("click", e => { const k = e.target.dataset.game; if (k) { ui.game = k; render(); } });
+$("cur").addEventListener("change", e => { ui.cur = e.target.value; render(); });
+["firstTime", "edit", "mode", "amount", "months", "usePass", "useBp"].forEach(id => $(id).addEventListener("input", render));
+$("rank").addEventListener("change", e => {
+  const path = e.target.dataset.path; if (!path) return;
+  const keys = path.split("."), field = keys[keys.length - 1];
+  let v = Math.max(0, +e.target.value || 0);
+  if (field === "win") v = Math.min(1, v);                                  // a probability
+  if (["pull", "avg", "hard"].includes(path)) v = Math.max(1, v);            // divisors and pull counts
+  if (field === "price" || field === "base") v = Math.max(field === "price" ? 0.01 : 1, v);
+  let o = games[ui.game];
+  keys.slice(0, -1).forEach(k => o = o[k]);
+  o[field] = v;
+  if (ui.game && games[ui.game].bp) delete games[ui.game].bp.unverified;
+  save(); render();
+});
+$("reset").addEventListener("click", () => {
+  games[ui.game] = JSON.parse(JSON.stringify(DEFAULTS[ui.game])); save();
+  regions = JSON.parse(JSON.stringify(REGION_DEFAULTS)); saveRegions(); render();
+});
+
+fillCurrencies(); render();
+(async () => {
+  const iso = d => d.toISOString().slice(0, 10), merge = (date, rates) => { hist[date] = Object.assign(hist[date] || {}, rates); };
+  const json = url => fetch(url).then(r => r.ok ? r.json() : Promise.reject());
+
+  // 1. Collected store prices (same folder; absent when the page is opened straight from disk).
+  try { PRICES = await json("prices.json"); } catch (e) {}
+  try { APP = await json("prices-appstore.json"); } catch (e) {}
+  render();
+
+  // 2. Today's rates. Frankfurter (ECB) first; currencies it lacks come from a second free feed.
+  let frank = [];
+  try {
+    const d = await json("https://api.frankfurter.dev/v1/latest?base=USD");
+    fx = { ...fx, USD: 1, ...d.rates }; frank = Object.keys(d.rates);
+    $("fxStatus").textContent = `Live rates from Frankfurter (ECB), ${d.date}`;
+  } catch (e) { $("fxStatus").textContent = "Offline — using rough built-in exchange rates"; }
+  fillCurrencies(); render();
+
+  const curs = allCurrencies(), extra = curs.filter(c => !frank.includes(c));
+  const pick = j => Object.fromEntries(extra.filter(c => j.usd[c.toLowerCase()]).map(c => [c, j.usd[c.toLowerCase()]]));
+  const feed = v => json(`https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@${v}/v1/currencies/usd.min.json`);
+  if (extra.length) feed("latest").then(j => { Object.assign(fx, pick(j)); fillCurrencies(); render(); }).catch(() => {});
+
+  // 3. A year of rates, so each region's dollar cost can be tracked through the currency's moves
+  //    (daily from Frankfurter, monthly samples for the rest).
+  const from = new Date(); from.setFullYear(from.getFullYear() - 1);
+  const inFrank = curs.filter(c => frank.includes(c));
+  if (inFrank.length) json(`https://api.frankfurter.dev/v1/${iso(from)}..?base=USD&symbols=${inFrank.join(",")}`)
+    .then(d => { for (const k in d.rates) merge(k, d.rates[k]); render(); }).catch(() => {});
+  if (extra.length) for (let m = 12; m >= 1; m--) {
+    const d = new Date(); d.setMonth(d.getMonth() - m);
+    feed(iso(d)).then(j => { merge(iso(d), pick(j)); render(); }).catch(() => {});
+  }
+})();
+</script>
+</body>
+</html>

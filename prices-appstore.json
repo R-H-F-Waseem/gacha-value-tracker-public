@@ -1,0 +1,42 @@
+{
+"updated": "2026-11-28T21:51:07.765Z",
+"source": "Apple App Store pages",
+"games": {
+ "zzz": { "countries": {
+  "us": {"currency":"USD","packs":[null,4.99,14.99,29.99,49.99,99.99],"pass":4.99,"bp":[{"name":"Growth Plan","price":9.99},{"name":"Premium Plan","price":19.99}],"at":"2026-11-28"},
+  "ca": {"currency":"CAD","packs":[1.29,6.79,19.99,38.99,67.99,129.99],"pass":6.79,"bp":[{"name":"Growth Plan","price":12.99}],"at":"2026-11-28"},
+  "mx": {"currency":"MXN","packs":[19,99,299,599,null,1999],"pass":99,"bp":[{"name":"Growth Plan","price":199},{"name":"Premium Plan","price":399}],"at":"2026-11-28"},
+  "br": {"currency":"BRL","packs":[4.9,24.9,null,149.9,249.9,499.9],"pass":24.9,"bp":[{"name":"Growth Plan","price":49.9},{"name":"Premium Plan","price":99.9}],"at":"2026-11-28"},
+  "cl": {"currency":"CLP","packs":[990,4990,14990,29990,null,99990],"pass":4990,"bp":[{"name":"Growth Plan","price":9990}],"at":"2026-11-28"},
+  "co": {"currency":"COP","packs":[5900,29900,89900,179900,null,null],"pass":29900,"bp":[{"name":"Growth Plan","price":59900}],"at":"2026-11-28"},
+  "pe": {"currency":"PEN","packs":[3.9,19.9,59.9,119.9,null,399.9],"pass":19.9,"bp":[{"name":"Growth Plan","price":39.9},{"name":"Premium Plan","price":79.9}],"at":"2026-11-28"},
+  "gb": {"currency":"GBP","packs":[0.99,4.99,14.99,29.99,49.99,99.99],"pass":4.99,"bp":[{"name":"Growth Plan","price":9.99}],"at":"2026-11-28"},
+  "de": {"currency":"EUR","packs":[0.99,4.99,14.99,29.99,49.99,99.99],"pass":4.99,"bp":[{"name":"Growth Plan","price":9.99},{"name":"Premium Plan","price":19.99}],"at":"2026-11-28"},
+  "ch": {"currency":"CHF","packs":[1,5,15,30,50,100],"pass":5,"bp":[{"name":"Growth Plan","price":10},{"name":"Premium Plan","price":20}],"at":"2026-11-28"},
+  "se": {"currency":"SEK","packs":[13,69,199,399,649,1295],"pass":69,"bp":[{"name":"Growth Plan","price":129},{"name":"Premium Plan","price":249}],"at":"2026-11-28"},
+  "no": {"currency":"NOK","packs":[null,59,199,399,649,1290],"pass":59,"bp":[{"name":"Growth Plan","price":129},{"name":"Premium Plan","price":249}],"at":"2026-11-28"},
+  "dk": {"currency":"DKK","packs":[9,45,129,259,null,899],"pass":45,"bp":[{"name":"Growth Plan","price":89},{"name":"Premium Plan","price":179}],"at":"2026-11-28"},
+  "pl": {"currency":"PLN","packs":[4.99,29.99,79.99,149.99,null,null],"pass":29.99,"bp":[{"name":"Growth Plan","price":49.99},{"name":"Premium Plan","price":99.99}],"at":"2026-11-28"},
+  "cz": {"currency":"CZK","packs":[29,129,399,799,null,2790],"pass":129,"bp":[{"name":"Growth Plan","price":249},{"name":"Premium Plan","price":499}],"at":"2026-11-28"},
+  "hu": {"currency":"HUF","packs":[549,1990,6990,12990,null,null],"pass":1990,"bp":[{"name":"Growth Plan","price":4490},{"name":"Premium Plan","price":8990}],"at":"2026-11-28"},
+  "ro": {"currency":"RON","packs":[4.99,29.99,79.99,149.99,null,null],"pass":29.99,"bp":[{"name":"Growth Plan","price":49.99},{"name":"Premium Plan","price":99.99}],"at":"2026-11-28"},
+  "tr": {"currency":"TRY","packs":[41.99,209.99,629.99,1259.99,null,4199.99],"pass":209.99,"bp":[{"name":"Growth Plan","price":419.99},{"name":"Premium Plan","price":839.99}],"at":"2026-11-28"},
+  "ua": {"currency":"USD","packs":[1.19,5.99,17.99,35.99,59.99,null],"pass":5.99,"bp":[{"name":"Growth Plan","price":11.99}],"at":"2026-11-28"},
+  "il": {"currency":"ILS","packs":[2.9,14.9,49.9,null,149.9,299.9],"pass":14.9,"bp":[{"name":"Growth Plan","price":29.9},{"name":"Premium Plan","price":59.9}],"at":"2026-11-28"},
+  "sa": {"currency":"SAR","packs":[4.99,19.99,59.99,129.99,199.99,399.99],"pass":19.99,"bp":[{"name":"Growth Plan","price":39.99}],"at":"2026-11-28"},
+  "ae": {"currency":"AED","packs":[3.99,19.99,59.99,119.99,199.99,399.99],"pass":19.99,"bp":[{"name":"Growth Plan","price":39.99},{"name":"Premium Plan","price":79.99}],"at":"2026-11-28"},
+  "eg": {"currency":"EGP","packs":[51.99,259.99,779.99,1559.99,null,5199.99],"pass":259.99,"bp":[{"name":"Growth Plan","price":519.99},{"name":"Premium Plan","price":1039.99}],"at":"2026-11-28"},
+  "za": {"currency":"ZAR","packs":[19.99,99.99,299.99,599.99,null,1999.99],"pass":99.99,"bp":[{"name":"Growth Plan","price":199.99}],"at":"2026-11-28"},
+  "ng": {"currency":"NGN","packs":[1500,7600,22700,45500,null,null],"pass":7600,"bp":[{"name":"Growth Plan","price":15200},{"name":"Premium Plan","price":30500}],"at":"2026-11-28"}
+ } },
+ "genshin": { "countries": {
+
+ } },
+ "hsr": { "countries": {
+
+ } },
+ "wuwa": { "countries": {
+
+ } }
+}
+}
