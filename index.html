@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-17wLXSlZZPzJcL4ZdPMZ//mm4kigJchdkwWD8P/fbuk='; style-src 'unsafe-inline'; connect-src 'self' https://api.frankfurter.dev https://cdn.jsdelivr.net; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gacha Value Tracker</title>
 <style>
@@ -203,7 +205,7 @@ const REGION_DEFAULTS = [
   { id: "PH", name: "Philippines", cur: "PHP", pf: "pc", src: "wiki", l: [55, 280, 830, 1670, 2800, 5500], vat: 0.12 },
   { id: "VN", name: "Vietnam", cur: "VND", pf: "pc", src: "wiki", l: [25000, 129000, 379000, 779000, 1299000, 2499000], vat: 0.10 },
   { id: "PL", name: "Poland", cur: "PLN", pf: "pc", src: "wiki", l: [4.99, 23.99, 69.99, 139.99, 239.99, 479.99], vat: 0.23 },
-  // The wiki lists a hryvnia ladder (27.3 … 2519.3 UAH), but the PC shop showed US dollar prices via VPN on 2026-11-28.
+  // The wiki lists a hryvnia ladder (27.3 … 2519.3 UAH), but the PC shop showed US dollar prices on 2026-11-28.
   { id: "UA", name: "Ukraine", cur: "USD", pf: "pc", src: "you", l: [0.99, 4.99, 14.99, 29.99, 49.99, 99.99], vat: null, tax: "charged in USD" },
   { id: "RU", name: "Russia", cur: "RUB", pf: "pc", src: "wiki", l: [99, 499, 1390, 2790, 4690, 9490], vat: 0.20 },
   // App Store ladders that differ from PC (only three tiers tracked).
@@ -219,6 +221,20 @@ const SRC = { you: "confirmed in-game", wiki: "wiki, unchecked", app: "App Store
 const REGION_KEY = "gacha-regions-v2";
 let regions = loadRegions();
 let hist = {}; // date -> { CUR: units per USD }
+// Keep only real currency codes with positive finite rates from an exchange-rate response.
+function cleanRates(o) {
+  const out = {};
+  if (o && typeof o === "object") for (const [k, v] of Object.entries(o)) {
+    const code = String(k).toUpperCase();
+    if (/^[A-Z]{3}$/.test(code) && typeof v === "number" && Number.isFinite(v) && v > 0) out[code] = v;
+  }
+  return out;
+}
+// A collected price file is used only if it has the expected outline.
+const okData = d => d && typeof d === "object" && typeof d.updated === "string" && d.games && typeof d.games === "object" ? d : null;
+// Collected data for a game, or null when there is none (so the built-in tables and their description apply).
+const liveFor = key => { const g = PRICES && PRICES.games[key]; return g && g.prices && Object.keys(g.prices).length ? g : null; };
+const appFor = key => { const g = APP && APP.games[key]; return g && g.countries && Object.keys(g.countries).length ? g : null; };
 let PRICES = null; // prices.json: collected PC shop prices
 // Approximate tax already inside the sticker price, by currency (missing = varies too much to strip).
 const VAT = { USD: 0, JPY: 0.10, GBP: 0.20, EUR: 0.20, CNY: 0.06, AUD: 0.10, KRW: 0.10, MXN: 0.16, SGD: 0.09, MYR: 0.08,
@@ -232,9 +248,7 @@ const VAT_APP = { us: 0, gb: 0.20, de: 0.19, fr: 0.20, ch: 0.081, se: 0.25, no: 
   cl: 0.19, co: 0.19, pe: 0.18 };
 // Rows for the regional table: collected prices when we have them for this game, else the built-in table.
 function regionRows(key = ui.game) {
-  const has = o => o && Object.keys(o).length > 0;
-  const liveAll = PRICES && PRICES.games && PRICES.games[key], live = liveAll && has(liveAll.prices) ? liveAll : null;
-  const appAll = APP && APP.games && APP.games[key], app = appAll && has(appAll.countries) ? appAll : null;
+  const live = liveFor(key), app = appFor(key);
   const builtIn = key === "wuwa" ? [] : regions; // the built-in tables are HoYoverse prices
   const names = new Intl.DisplayNames(undefined, { type: "region" });
   const nameOf = (cc, fallback) => { try { return names.of(cc.toUpperCase()); } catch (e) { return fallback; } };
@@ -288,7 +302,8 @@ function loadRegions() {
   const r = JSON.parse(JSON.stringify(REGION_DEFAULTS));
   try {
     const saved = JSON.parse(localStorage.getItem(REGION_KEY) || "{}");
-    r.forEach(x => { if (Array.isArray(saved[x.id])) x.l = saved[x.id]; });
+    const ok = a => Array.isArray(a) && a.length === 6 && a.every(v => v === null || (typeof v === "number" && Number.isFinite(v) && v >= 0));
+    r.forEach(x => { if (ok(saved[x.id])) x.l = saved[x.id]; });
   } catch (e) {}
   return r;
 }
@@ -464,8 +479,8 @@ function renderReg() {
       ? `<b>${num(wait.end * 100)}% chance</b><small>it is ${num(DROP * 100)}% (${fmt(lo.pay * DROP, "USD")}) cheaper in a month; ${num(wait.touch * 100)}% that it touches that price on the way</small>`
       : `<b class="muted">No estimate</b><small>this price is in US dollars or has no daily rate history</small>`}</div>
     <div class="stat"><small>Priciest today</small><b>${esc(hi.r.name)}</b><small>${fmt(hi.pay, "USD")} · ${pct(hi.vs)} vs US</small></div>`;
-  const live = PRICES && PRICES.games && PRICES.games[ui.game];
-  $("regNote").textContent = `${live ? `PC prices are read from HoYoverse's own web shop price list, last collected ${PRICES.updated.slice(0, 10)}. Currencies it does not sell in (the shop charges US dollars instead): ${live.fallback.join(", ") || "none"}.` : "PC prices come from the Genshin Impact wiki (undated, community-kept) except the rows confirmed in-game on 28 Nov 2026."} ${APP && APP.games && APP.games[ui.game] ? `App Store prices are read from each country's App Store page, last collected ${APP.updated.slice(0, 10)}; a pack is missing where that page does not list it.` : "App Store prices are a tracker capture from 25 Nov 2026."} Exchange rates are the ECB's daily reference rates, which are indicative: your card or PayPal will use its own rate, and the exchange fee here is the flat percentage you pick. Break-even fee is the largest exchange fee you could pay before the store stops being cheaper than the US. The 12-month line and "above year's low" apply today's store price to past exchange rates, so they are a what-if, not a record of past store prices. The wait-or-buy estimate assumes the exchange rate follows a random walk with no drift at its recent 60-day volatility; it measures uncertainty and is not a forecast. Prices include local VAT unless tagged, and the VAT rates behind "Markup, VAT removed" are approximate. Buying from another region's store usually needs a local payment method and can break the game's terms.`;
+  const live = liveFor(ui.game);
+  $("regNote").textContent = `${live ? `PC prices are read from HoYoverse's own web shop price list, last collected ${PRICES.updated.slice(0, 10)}. Currencies it does not sell in (the shop charges US dollars instead): ${live.fallback.join(", ") || "none"}.` : "PC prices come from the Genshin Impact wiki (undated, community-kept) except the rows confirmed in-game on 28 Nov 2026."} ${appFor(ui.game) ? `App Store prices are read from each country's App Store page, last collected ${APP.updated.slice(0, 10)}; a pack is missing where that page does not list it.` : "App Store prices are a tracker capture from 25 Nov 2026."} Exchange rates are the ECB's daily reference rates, which are indicative: your card or PayPal will use its own rate, and the exchange fee here is the flat percentage you pick. Break-even fee is the largest exchange fee you could pay before the store stops being cheaper than the US. The 12-month line and "above year's low" apply today's store price to past exchange rates, so they are a what-if, not a record of past store prices. The wait-or-buy estimate assumes the exchange rate follows a random walk with no drift at its recent 60-day volatility; it measures uncertainty and is not a forecast. Prices include local VAT unless tagged, and the VAT rates behind "Markup, VAT removed" are approximate. Buying from another region's store usually needs a local payment method and can break the game's terms.`;
 }
 
 // ---- Planner: unbounded knapsack over cents for regular packs, plus a small search over one-off items ----
@@ -527,10 +542,10 @@ function renderPlan() {
     r = evaluate(g, note ? CAP : lo, cfg);
   }
   const items = [];
-  r.firsts.forEach((i, b) => { if (r.mask >> b & 1) items.push(`1 × ${num(g.packs[i].base)} + ${num(g.packs[i].first)} ${g.paid} <span class="tag gold">first time</span> — ${money(g.packs[i].price)}`); });
+  r.firsts.forEach((i, b) => { if (r.mask >> b & 1) items.push(`1 × ${num(g.packs[i].base)} + ${num(g.packs[i].first)} ${esc(g.paid)} <span class="tag gold">first time</span> — ${money(g.packs[i].price)}`); });
   if (r.np) items.push(`${r.np} × ${esc(g.pass.name)} — ${money(g.pass.price * r.np)}`);
   if (r.nb) items.push(`1 × ${esc(g.bp.name)} — ${money(g.bp.price)}`);
-  r.counts.forEach((n, i) => { if (n) items.push(`${n} × ${num(g.packs[i].base)}${g.packs[i].bonus ? " + " + num(g.packs[i].bonus) : ""} ${g.paid} — ${money(g.packs[i].price * n)}`); });
+  r.counts.forEach((n, i) => { if (n) items.push(`${n} × ${num(g.packs[i].base)}${g.packs[i].bonus ? " + " + num(g.packs[i].bonus) : ""} ${esc(g.paid)} — ${money(g.packs[i].price * n)}`); });
   const spent = r.spent / 100, pulls = Math.floor(r.pulls + 1e-9), left = Math.round(r.amt - pulls * g.pull);
   const featured = g.avg * (2 - g.win);
   let h = `<div class="grid">
@@ -599,7 +614,7 @@ $("reg").addEventListener("change", e => {
 function fillCurrencies() {
   const pref = ["USD", "EUR", "GBP", "JPY", "CAD", "AUD", "KRW", "CNY"];
   const all = [...pref.filter(c => fx[c]), ...Object.keys(fx).filter(c => !pref.includes(c)).sort()];
-  $("cur").innerHTML = all.map(c => `<option ${c === ui.cur ? "selected" : ""}>${c}</option>`).join("");
+  $("cur").innerHTML = all.map(c => `<option ${c === ui.cur ? "selected" : ""}>${esc(c)}</option>`).join("");
 }
 
 $("tabs").addEventListener("click", e => { const k = e.target.dataset.game; if (k) { ui.game = k; render(); } });
@@ -629,21 +644,22 @@ fillCurrencies(); render();
   const json = url => fetch(url).then(r => r.ok ? r.json() : Promise.reject());
 
   // 1. Collected store prices (same folder; absent when the page is opened straight from disk).
-  try { PRICES = await json("prices.json"); } catch (e) {}
-  try { APP = await json("prices-appstore.json"); } catch (e) {}
+  try { PRICES = okData(await json("prices.json")); } catch (e) {}
+  try { APP = okData(await json("prices-appstore.json")); } catch (e) {}
   render();
 
   // 2. Today's rates. Frankfurter (ECB) first; currencies it lacks come from a second free feed.
   let frank = [];
   try {
     const d = await json("https://api.frankfurter.dev/v1/latest?base=USD");
-    fx = { ...fx, USD: 1, ...d.rates }; frank = Object.keys(d.rates);
+    const got = cleanRates(d.rates);
+    fx = { ...fx, ...got, USD: 1 }; frank = Object.keys(got);
     $("fxStatus").textContent = `Live rates from Frankfurter (ECB), ${d.date}`;
   } catch (e) { $("fxStatus").textContent = "Offline — using rough built-in exchange rates"; }
   fillCurrencies(); render();
 
   const curs = allCurrencies(), extra = curs.filter(c => !frank.includes(c));
-  const pick = j => Object.fromEntries(extra.filter(c => j.usd[c.toLowerCase()]).map(c => [c, j.usd[c.toLowerCase()]]));
+  const pick = j => { const all = cleanRates(j && j.usd); return Object.fromEntries(extra.filter(c => all[c]).map(c => [c, all[c]])); };
   const feed = v => json(`https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@${v}/v1/currencies/usd.min.json`);
   if (extra.length) feed("latest").then(j => { Object.assign(fx, pick(j)); fillCurrencies(); render(); }).catch(() => {});
 
@@ -652,7 +668,7 @@ fillCurrencies(); render();
   const from = new Date(); from.setFullYear(from.getFullYear() - 1);
   const inFrank = curs.filter(c => frank.includes(c));
   if (inFrank.length) json(`https://api.frankfurter.dev/v1/${iso(from)}..?base=USD&symbols=${inFrank.join(",")}`)
-    .then(d => { for (const k in d.rates) merge(k, d.rates[k]); render(); }).catch(() => {});
+    .then(d => { for (const k in d.rates) if (/^\d{4}-\d{2}-\d{2}$/.test(k)) merge(k, cleanRates(d.rates[k])); render(); }).catch(() => {});
   if (extra.length) for (let m = 12; m >= 1; m--) {
     const d = new Date(); d.setMonth(d.getMonth() - m);
     feed(iso(d)).then(j => { merge(iso(d), pick(j)); render(); }).catch(() => {});

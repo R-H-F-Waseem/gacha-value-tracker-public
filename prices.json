@@ -17,15 +17,12 @@
      "pass": 4.99,
      "bp": [
       {
-       "name": "Gnostic Hymn",
        "price": 9.99
       },
       {
-       "name": "Travel Notes",
        "price": 11.99
       },
       {
-       "name": "Gnostic Chorus",
        "price": 19.99
       }
      ]
@@ -43,15 +40,12 @@
      "pass": 4.99,
      "bp": [
       {
-       "name": "Gnostic Hymn",
        "price": 9.99
       },
       {
-       "name": "Travel Notes",
        "price": 11.99
       },
       {
-       "name": "Gnostic Chorus",
        "price": 19.99
       }
      ]
@@ -69,15 +63,12 @@
      "pass": 4.99,
      "bp": [
       {
-       "name": "Gnostic Hymn",
        "price": 9.99
       },
       {
-       "name": "Travel Notes",
        "price": 11.99
       },
       {
-       "name": "Gnostic Chorus",
        "price": 19.99
       }
      ]
@@ -95,15 +86,12 @@
      "pass": 610,
      "bp": [
       {
-       "name": "Gnostic Hymn",
        "price": 1220
       },
       {
-       "name": "Travel Notes",
        "price": 1480
       },
       {
-       "name": "Gnostic Chorus",
        "price": 2440
       }
      ]
@@ -121,15 +109,12 @@
      "pass": 5900,
      "bp": [
       {
-       "name": "Gnostic Hymn",
        "price": 12000
       },
       {
-       "name": "Travel Notes",
        "price": 15000
       },
       {
-       "name": "Gnostic Chorus",
        "price": 25000
       }
      ]
@@ -147,15 +132,12 @@
      "pass": 30,
      "bp": [
       {
-       "name": "Gnostic Hymn",
        "price": 68
       },
       {
-       "name": "Travel Notes",
        "price": 78
       },
       {
-       "name": "Gnostic Chorus",
        "price": 128
       }
      ]
@@ -173,15 +155,12 @@
      "pass": 170,
      "bp": [
       {
-       "name": "Gnostic Hymn",
        "price": 330
       },
       {
-       "name": "Travel Notes",
        "price": 390
       },
       {
-       "name": "Gnostic Chorus",
        "price": 670
       }
      ]
@@ -199,15 +178,12 @@
      "pass": 38,
      "bp": [
       {
-       "name": "Gnostic Hymn",
        "price": 78
       },
       {
-       "name": "Travel Notes",
        "price": 88
       },
       {
-       "name": "Gnostic Chorus",
        "price": 158
       }
      ]
@@ -225,15 +201,12 @@
      "pass": 6.98,
      "bp": [
       {
-       "name": "Gnostic Hymn",
        "price": 14.98
       },
       {
-       "name": "Travel Notes",
        "price": 16.98
       },
       {
-       "name": "Gnostic Chorus",
        "price": 28.98
       }
      ]
@@ -251,15 +224,12 @@
      "pass": 19.9,
      "bp": [
       {
-       "name": "Gnostic Hymn",
        "price": 39.9
       },
       {
-       "name": "Travel Notes",
        "price": 49.9
       },
       {
-       "name": "Gnostic Chorus",
        "price": 79.9
       }
      ]
@@ -277,15 +247,12 @@
      "pass": 179,
      "bp": [
       {
-       "name": "Gnostic Hymn",
        "price": 349
       },
       {
-       "name": "Travel Notes",
        "price": 429
       },
       {
-       "name": "Gnostic Chorus",
        "price": 729
       }
      ]
@@ -303,15 +270,12 @@
      "pass": 81000,
      "bp": [
       {
-       "name": "Gnostic Hymn",
        "price": 162000
       },
       {
-       "name": "Travel Notes",
        "price": 205000
       },
       {
-       "name": "Gnostic Chorus",
        "price": 335000
       }
      ]
@@ -329,15 +293,12 @@
      "pass": 280,
      "bp": [
       {
-       "name": "Gnostic Hymn",
        "price": 560
       },
       {
-       "name": "Travel Notes",
        "price": 670
       },
       {
-       "name": "Gnostic Chorus",
        "price": 1110
       }
      ]
@@ -355,15 +316,12 @@
      "pass": 129000,
      "bp": [
       {
-       "name": "Gnostic Hymn",
        "price": 249000
       },
       {
-       "name": "Travel Notes",
        "price": 299000
       },
       {
-       "name": "Gnostic Chorus",
        "price": 499000
       }
      ]
@@ -381,15 +339,12 @@
      "pass": 499,
      "bp": [
       {
-       "name": "Gnostic Hymn",
        "price": 999
       },
       {
-       "name": "Travel Notes",
        "price": 1199
       },
       {
-       "name": "Gnostic Chorus",
        "price": 1999
       }
      ]
@@ -407,15 +362,12 @@
      "pass": 7.99,
      "bp": [
       {
-       "name": "Gnostic Hymn",
        "price": 14.99
       },
       {
-       "name": "Travel Notes",
        "price": 17.99
       },
       {
-       "name": "Gnostic Chorus",
        "price": 30.99
       }
      ]
@@ -433,15 +385,12 @@
      "pass": 6.79,
      "bp": [
       {
-       "name": "Gnostic Hymn",
        "price": 13.49
       },
       {
-       "name": "Travel Notes",
        "price": 16.49
       },
       {
-       "name": "Gnostic Chorus",
        "price": 26.99
       }
      ]
@@ -459,15 +408,12 @@
      "pass": 109,
      "bp": [
       {
-       "name": "Gnostic Hymn",
        "price": 209
       },
       {
-       "name": "Travel Notes",
        "price": 249
       },
       {
-       "name": "Gnostic Chorus",
        "price": 419
       }
      ]
@@ -485,15 +431,12 @@
      "pass": 25.9,
      "bp": [
       {
-       "name": "Gnostic Hymn",
        "price": 49.9
       },
       {
-       "name": "Travel Notes",
        "price": 62.9
       },
       {
-       "name": "Gnostic Chorus",
        "price": 99.9
       }
      ]
@@ -511,15 +454,12 @@
      "pass": 449,
      "bp": [
       {
-       "name": "Gnostic Hymn",
        "price": 899
       },
       {
-       "name": "Travel Notes",
        "price": 1090
       },
       {
-       "name": "Gnostic Chorus",
        "price": 1790
       }
      ]
@@ -566,15 +506,12 @@
      "pass": 4.99,
      "bp": [
       {
-       "name": "Nameless Glory",
        "price": 9.99
       },
       {
-       "name": "Honor Badge",
        "price": 11.99
       },
       {
-       "name": "Nameless Medal",
        "price": 19.99
       }
      ]
@@ -592,15 +529,12 @@
      "pass": 5.99,
      "bp": [
       {
-       "name": "Nameless Glory",
        "price": 9.99
       },
       {
-       "name": "Honor Badge",
        "price": 12.99
       },
       {
-       "name": "Nameless Medal",
        "price": 20.99
       }
      ]
@@ -618,15 +552,12 @@
      "pass": 4.99,
      "bp": [
       {
-       "name": "Nameless Glory",
        "price": 9.99
       },
       {
-       "name": "Honor Badge",
        "price": 11.99
       },
       {
-       "name": "Nameless Medal",
        "price": 19.99
       }
      ]
@@ -644,15 +575,12 @@
      "pass": 610,
      "bp": [
       {
-       "name": "Nameless Glory",
        "price": 1220
       },
       {
-       "name": "Honor Badge",
        "price": 1480
       },
       {
-       "name": "Nameless Medal",
        "price": 2480
       }
      ]
@@ -670,15 +598,12 @@
      "pass": 5900,
      "bp": [
       {
-       "name": "Nameless Glory",
        "price": 12000
       },
       {
-       "name": "Honor Badge",
        "price": 15000
       },
       {
-       "name": "Nameless Medal",
        "price": 25000
       }
      ]
@@ -696,15 +621,12 @@
      "pass": 30,
      "bp": [
       {
-       "name": "Nameless Glory",
        "price": 68
       },
       {
-       "name": "Honor Badge",
        "price": 78
       },
       {
-       "name": "Nameless Medal",
        "price": 128
       }
      ]
@@ -722,15 +644,12 @@
      "pass": 170,
      "bp": [
       {
-       "name": "Nameless Glory",
        "price": 330
       },
       {
-       "name": "Honor Badge",
        "price": 390
       },
       {
-       "name": "Nameless Medal",
        "price": 670
       }
      ]
@@ -748,15 +667,12 @@
      "pass": 38,
      "bp": [
       {
-       "name": "Nameless Glory",
        "price": 78
       },
       {
-       "name": "Honor Badge",
        "price": 88
       },
       {
-       "name": "Nameless Medal",
        "price": 148
       }
      ]
@@ -774,15 +690,12 @@
      "pass": 6.98,
      "bp": [
       {
-       "name": "Nameless Glory",
        "price": 14.98
       },
       {
-       "name": "Honor Badge",
        "price": 17.98
       },
       {
-       "name": "Nameless Medal",
        "price": 29.98
       }
      ]
@@ -800,15 +713,12 @@
      "pass": 19.9,
      "bp": [
       {
-       "name": "Nameless Glory",
        "price": 39.9
       },
       {
-       "name": "Honor Badge",
        "price": 49.9
       },
       {
-       "name": "Nameless Medal",
        "price": 79.9
       }
      ]
@@ -826,15 +736,12 @@
      "pass": 179,
      "bp": [
       {
-       "name": "Nameless Glory",
        "price": 349
       },
       {
-       "name": "Honor Badge",
        "price": 429
       },
       {
-       "name": "Nameless Medal",
        "price": 729
       }
      ]
@@ -852,15 +759,12 @@
      "pass": 79000,
      "bp": [
       {
-       "name": "Nameless Glory",
        "price": 159000
       },
       {
-       "name": "Honor Badge",
        "price": 199000
       },
       {
-       "name": "Nameless Medal",
        "price": 329000
       }
      ]
@@ -878,15 +782,12 @@
      "pass": 299,
      "bp": [
       {
-       "name": "Nameless Glory",
        "price": 499
       },
       {
-       "name": "Honor Badge",
        "price": 699
       },
       {
-       "name": "Nameless Medal",
        "price": 999
       }
      ]
@@ -904,15 +805,12 @@
      "pass": 109000,
      "bp": [
       {
-       "name": "Nameless Glory",
        "price": 219000
       },
       {
-       "name": "Honor Badge",
        "price": 249000
       },
       {
-       "name": "Nameless Medal",
        "price": 449000
       }
      ]
@@ -930,15 +828,12 @@
      "pass": 499,
      "bp": [
       {
-       "name": "Nameless Glory",
        "price": 999
       },
       {
-       "name": "Honor Badge",
        "price": 1199
       },
       {
-       "name": "Nameless Medal",
        "price": 1999
       }
      ]
@@ -956,15 +851,12 @@
      "pass": 7.99,
      "bp": [
       {
-       "name": "Nameless Glory",
        "price": 14.99
       },
       {
-       "name": "Honor Badge",
        "price": 19.99
       },
       {
-       "name": "Nameless Medal",
        "price": 29.99
       }
      ]
@@ -982,15 +874,12 @@
      "pass": 6.99,
      "bp": [
       {
-       "name": "Nameless Glory",
        "price": 12.99
       },
       {
-       "name": "Honor Badge",
        "price": 14.99
       },
       {
-       "name": "Nameless Medal",
        "price": 24.99
       }
      ]
@@ -1008,15 +897,12 @@
      "pass": 99,
      "bp": [
       {
-       "name": "Nameless Glory",
        "price": 199
       },
       {
-       "name": "Honor Badge",
        "price": 249
       },
       {
-       "name": "Nameless Medal",
        "price": 399
       }
      ]
@@ -1034,15 +920,12 @@
      "pass": 24.9,
      "bp": [
       {
-       "name": "Nameless Glory",
        "price": 49.9
       },
       {
-       "name": "Honor Badge",
        "price": 59.9
       },
       {
-       "name": "Nameless Medal",
        "price": 99.9
       }
      ]
@@ -1060,15 +943,12 @@
      "pass": 449,
      "bp": [
       {
-       "name": "Nameless Glory",
        "price": 899
       },
       {
-       "name": "Honor Badge",
        "price": 999
       },
       {
-       "name": "Nameless Medal",
        "price": 1790
       }
      ]
