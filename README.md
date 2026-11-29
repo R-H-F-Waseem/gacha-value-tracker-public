@@ -46,6 +46,10 @@ Serve the folder with any static server (for example `python -m http.server`) an
 
 This repository is generated from a private source repository. Changes made here directly will be overwritten by the next update.
 
+## Licence
+
+The code is released under the [MIT licence](LICENSE). Game names, prices and trademarks belong to their owners.
+
 ## Notes
 
 This is a fan-made price comparison. It is not affiliated with or endorsed by HoYoverse, Kuro Games, Apple or PayPal. Buying from another region's store usually needs a local payment method and can break a game's terms of service; this is a comparison, not a how-to.
