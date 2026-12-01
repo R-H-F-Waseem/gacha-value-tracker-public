@@ -1,9 +1,17 @@
 {
-"updated": "2026-11-30T16:18:47.800Z",
+"updated": "2026-12-01T23:16:51.939Z",
 "source": "Apple App Store pages",
 "games": {
  "genshin": { "countries": {
-
+  "us": {"currency":"USD","packs":[0.99,4.99,14.99,29.99,49.99,99.99],"pass":null,"bp":[{"price":9.99},{"price":19.99}],"at":"2026-12-01"},
+  "ca": {"currency":"CAD","packs":[1.29,6.79,20.49,38.99,67.99,134.99],"pass":null,"bp":[{"price":13.49},{"price":16.49},{"price":26.99}],"at":"2026-12-01"},
+  "mx": {"currency":"MXN","packs":[20,109,319,639,1099,2099],"pass":null,"bp":[{"price":209},{"price":249},{"price":419}],"at":"2026-12-01"},
+  "br": {"currency":"BRL","packs":[4.9,25.9,76.9,154.9,254.9,499.9],"pass":null,"bp":[{"price":49.9},{"price":62.9},{"price":99.9}],"at":"2026-12-01"},
+  "cl": {"currency":"CLP","packs":[1000,5000,14590,29990,49990,100000],"pass":null,"bp":[{"price":9990},{"price":11690},{"price":19990}],"at":"2026-12-01"},
+  "co": {"currency":"COP","packs":[5900,29900,89900,174900,299900,599900],"pass":null,"bp":[{"price":59900},{"price":69900},{"price":114900}],"at":"2026-12-01"},
+  "pe": {"currency":"PEN","packs":[3.9,17.9,54.9,109.9,189.9,379.9],"pass":null,"bp":[{"price":37.9},{"price":44.9},{"price":74.9}],"at":"2026-12-01"},
+  "gb": {"currency":"GBP","packs":[0.99,4.99,14.99,29.99,49.99,99.99],"pass":null,"bp":[{"price":9.99},{"price":11.99},{"price":19.99}],"at":"2026-12-01"},
+  "de": {"currency":"EUR","packs":[1.09,5.49,16.99,32.99,54.99,109.99],"pass":null,"bp":[{"price":10.99},{"price":13.99},{"price":21.99}],"at":"2026-12-01"}
  } },
  "hsr": { "countries": {
 
@@ -45,7 +53,9 @@
   "my": {"currency":"MYR","packs":[4.9,19.9,59.9,129.9,null,399.9],"pass":19.9,"bp":[{"price":39.9},{"price":79.9}],"at":"2026-11-30"},
   "th": {"currency":"THB","packs":[35,179,549,null,null,null],"pass":179,"bp":[{"price":349},{"price":729}],"at":"2026-11-30"},
   "id": {"currency":"IDR","packs":[16,79,299,479,null,1599],"pass":79,"bp":[{"price":159},{"price":329}],"at":"2026-11-30"},
-  "ph": {"currency":"PHP","packs":[49,299,799,1790,null,4990],"pass":299,"bp":[{"price":499},{"price":999}],"at":"2026-11-30"}
+  "ph": {"currency":"PHP","packs":[49,299,799,1790,null,4990],"pass":299,"bp":[{"price":499},{"price":999}],"at":"2026-11-30"},
+  "au": {"currency":"AUD","packs":[null,7.99,22.99,46.99,79.99,149.99],"pass":7.99,"bp":[{"price":14.99},{"price":29.99}],"at":"2026-12-01"},
+  "nz": {"currency":"NZD","packs":[1.69,8.99,25.99,49.99,89.99,169.99],"pass":8.99,"bp":[{"price":16.99}],"at":"2026-12-01"}
  } },
  "wuwa": { "countries": {
 
