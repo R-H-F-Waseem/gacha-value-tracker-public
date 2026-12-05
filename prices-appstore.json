@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-04T05:42:12.929Z",
+"updated": "2026-12-05T13:46:46.790Z",
 "source": "Apple App Store pages",
 "games": {
  "genshin": { "countries": {
@@ -35,7 +35,11 @@
   "kr": {"currency":"KRW","packs":[1400,7100,22000,44000,75000,141000],"pass":null,"bp":[{"price":14000},{"price":18000},{"price":28000}],"at":"2026-12-04"},
   "tw": {"currency":"TWD","packs":[33,170,490,990,1690,3290],"pass":null,"bp":[{"price":330},{"price":390},{"price":670}],"at":"2026-12-04"},
   "hk": {"currency":"HKD","packs":[8,38,118,238,398,788],"pass":null,"bp":[{"price":78},{"price":88},{"price":158}],"at":"2026-12-04"},
-  "sg": {"currency":"SGD","packs":[1.48,6.98,21.98,44.98,68.98,148.98],"pass":null,"bp":[{"price":14.98},{"price":16.98},{"price":28.98}],"at":"2026-12-04"}
+  "sg": {"currency":"SGD","packs":[1.48,6.98,21.98,44.98,68.98,148.98],"pass":null,"bp":[{"price":14.98},{"price":16.98},{"price":28.98}],"at":"2026-12-04"},
+  "my": {"currency":"MYR","packs":[4.9,23.9,69.9,144.9,239.9,479.9],"pass":null,"bp":[{"price":44.9},{"price":54.9},{"price":94.9}],"at":"2026-12-05"},
+  "th": {"currency":"THB","packs":[35,179,549,1100,1800,3700],"pass":null,"bp":[{"price":349},{"price":429},{"price":729}],"at":"2026-12-05"},
+  "id": {"currency":"IDR","packs":[16500,81,255,489,815,1629],"pass":null,"bp":[{"price":162},{"price":205},{"price":335}],"at":"2026-12-05"},
+  "ph": {"currency":"PHP","packs":[55,280,830,1670,2800,5500],"pass":null,"bp":[{"price":560},{"price":670},{"price":1110}],"at":"2026-12-05"}
  } },
  "hsr": { "countries": {
 
