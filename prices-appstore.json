@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-16T00:52:53.718Z",
+"updated": "2026-12-16T15:39:58.268Z",
 "source": "Apple App Store pages",
 "games": {
  "genshin": { "countries": {
@@ -98,9 +98,9 @@
   "no": {"currency":"NOK","packs":[null,59,199,399,649,1290],"pass":59,"bp":[{"price":129},{"price":249}],"at":"2026-12-16"},
   "dk": {"currency":"DKK","packs":[null,45,129,259,449,null],"pass":45,"bp":[{"price":89},{"price":179}],"at":"2026-12-16"},
   "pl": {"currency":"PLN","packs":[4.99,29.99,79.99,149.99,null,null],"pass":29.99,"bp":[{"price":49.99},{"price":99.99}],"at":"2026-12-16"},
-  "cz": {"currency":"CZK","packs":[29,129,399,799,null,2790],"pass":129,"bp":[{"price":249},{"price":499}],"at":"2026-11-28"},
-  "hu": {"currency":"HUF","packs":[549,1990,6990,12990,null,null],"pass":1990,"bp":[{"price":4490},{"price":8990}],"at":"2026-11-28"},
-  "ro": {"currency":"RON","packs":[4.99,29.99,79.99,149.99,null,null],"pass":29.99,"bp":[{"price":49.99},{"price":99.99}],"at":"2026-11-28"},
+  "cz": {"currency":"CZK","packs":[29,129,399,799,null,2790],"pass":129,"bp":[{"price":249}],"at":"2026-12-16"},
+  "hu": {"currency":"HUF","packs":[549,1990,6990,12990,null,null],"pass":1990,"bp":[{"price":4490},{"price":8990}],"at":"2026-12-16"},
+  "ro": {"currency":"RON","packs":[4.99,29.99,79.99,149.99,null,499.99],"pass":29.99,"bp":[{"price":49.99}],"at":"2026-12-16"},
   "tr": {"currency":"TRY","packs":[41.99,209.99,629.99,1259.99,null,4199.99],"pass":209.99,"bp":[{"price":419.99},{"price":839.99}],"at":"2026-11-28"},
   "ua": {"currency":"USD","packs":[1.19,5.99,17.99,35.99,59.99,null],"pass":5.99,"bp":[{"price":11.99}],"at":"2026-11-28"},
   "il": {"currency":"ILS","packs":[2.9,14.9,49.9,null,149.9,299.9],"pass":14.9,"bp":[{"price":29.9},{"price":59.9}],"at":"2026-11-28"},
