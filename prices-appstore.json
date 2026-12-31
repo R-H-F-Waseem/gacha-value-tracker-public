@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-30T12:23:59.018Z",
+"updated": "2026-12-31T12:43:58.981Z",
 "source": "Apple App Store pages",
 "games": {
  "genshin": { "countries": {
@@ -158,8 +158,8 @@
   "hk": {"currency":"HKD","packs":[null,null,118,228,388,788],"pass":38,"bp":[{"price":78}],"at":"2026-12-30"},
   "sg": {"currency":"SGD","packs":[null,6.98,21.98,42.98,73.98,149.98],"pass":6.98,"bp":[{"price":14.98},{"price":29.98}],"at":"2026-12-30"},
   "my": {"currency":"MYR","packs":[4.9,22.9,69.9,129.9,229.9,499.9],"pass":22.9,"bp":[{"price":49.9},{"price":99.9}],"at":"2026-12-30"},
-  "th": {"currency":"THB","packs":[35,179,549,1100,1800,null],"pass":179,"bp":[{"price":349}],"at":"2026-12-14"},
-  "id": {"currency":"IDR","packs":[16,79,249,479,799,1599],"pass":79,"bp":[{"price":159},{"price":329}],"at":"2026-12-14"},
+  "th": {"currency":"THB","packs":[35,179,549,1100,null,3700],"pass":179,"bp":[{"price":349}],"at":"2026-12-31"},
+  "id": {"currency":"IDR","packs":[16,79,249,479,799,1599],"pass":79,"bp":[{"price":159}],"at":"2026-12-31"},
   "ph": {"currency":"PHP","packs":[49,299,999,1990,2990,5990],"pass":299,"bp":[{"price":599}],"at":"2026-12-14"},
   "au": {"currency":"AUD","packs":[1.99,7.99,22.99,49.99,79.99,149.99],"pass":7.99,"bp":[{"price":14.99}],"at":"2026-12-14"},
   "nz": {"currency":"NZD","packs":[1.99,9.99,29.99,49.99,null,199.99],"pass":9.99,"bp":[{"price":19.99}],"at":"2026-12-14"}
